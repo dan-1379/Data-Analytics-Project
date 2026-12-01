@@ -89,3 +89,7 @@ non-technical support staff.
     figures/     – charts used in the paper
     paper/       – conference paper source and PDF
     references/  – reference list / source notes
+
+# View the Notebook with working links
+
+[View the notebook with a working table of contents on nbviewer](https://nbviewer.org/github/dan-1379/Data-Analytics-Project/blob/main/notebooks/StudentLife.ipynb)
