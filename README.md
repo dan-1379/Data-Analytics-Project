@@ -1,95 +1,108 @@
-# Smartphone Behaviour and Student Stress: A CRISP-DM Analysis of StudentLife
-**DBMS71008 Data Analytics – CA2 CRISP-DM Analytics Project** 
+# Classifying High-Stress Days from Smartphone Sensing: A CRISP-DM Analysis of StudentLife
+
+**DBMS71008 Data Analytics, CA2 CRISP-DM Analytics Project** 
+
+**Daniel Courtney (T00232682), BSc Computing with Software Development, MTU Kerry** 
+
+**Lecturer: Andrew Shields** 
+
+## Research question
+
+> To what extent can passively sensed smartphone usage, sleep and physical activity distinguish days on which StudentLife participants report elevated stress from days on which they do not?
+
+- **Task:** binary classification. The unit of analysis is one student on one day (a *student-day*).
+- **Target:** `high_stress` is 1 when a student's mean stress severity for the day is 4 or more on a 1–5 scale.
+- **Features:** `unlocked_hours`, `sleep_hours` (longest overnight phone lock), `sleep_missing` and `active_share` (the share of activity readings classified as walking or running).
+- **Intended users:** university student support and wellbeing staff, planning outreach.
+- **Objective:** outperform a majority-class baseline and an always-high-stress baseline on unseen students, with recall prioritised.
 
 <br>
 
-![](images/Data%20Analytics%20DBMS71008.png)
+## Main findings
 
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
-![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?logo=jupyter&logoColor=white)
-
-![Module](https://img.shields.io/badge/Module-DBMS71008-5B6CE1)
-![Methodology](https://img.shields.io/badge/Methodology-CRISP--DM-5B6CE1)
-![Phase](https://img.shields.io/badge/Phase-Business_Understanding-yellow)
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)]()
+- 1,106 student-days from 40 students, split by student into 24 training, 8 validation and 8 test students.
+- Logistic regression, a random forest and a multilayer perceptron performed about the same on validation. Logistic regression was chosen as the final model for its stability, joint-highest recall and interpretability.
+- **On the test set**, logistic regression at a 0.20 threshold achieved recall 0.786, precision 0.254 and F1 0.384. That is **below the always-high-stress baseline (F1 0.424)**, so the objective was not met.
+- The model mainly flags *unusual students* rather than *unusual days*, because it has no baseline for what is normal for each person.
+- The features cover the whole day, so results describe **same-day classification, not early warning**.
+- **Recommendation:** use the patterns (shorter sleep and lower activity on high-stress days, with a mid-term peak) for cohort-level outreach, not individual alerts.
 
 <br>
 
-# Project Scope and Approval
+## Dataset
 
-## Problem and Intended User
+| | |
+|---|---|
+| **Source** | Dartmouth StudentLife study (Wang et al., 2014), via the public Kaggle copy [dartweichen/student-life](https://www.kaggle.com/datasets/dartweichen/student-life) |
+| **Original publisher** | [StudentLife study, Dartmouth College](https://studentlife.cs.dartmouth.edu/dataset) |
+| **Population** | 48 students from one computer science class, Dartmouth College, Hanover, New Hampshire, USA |
+| **Period** | 10-week spring term, 27 March – 31 May 2013 (US Eastern Time) |
+| **Streams used** | Stress EMA (target), phone lock (unlocked time and sleep proxy), activity inference (physical activity), Sleep EMA (proxy validation only) |
+| **Licence** | No explicit licence is stated. The study team asks users to cite Wang et al. (2014). |
 
-**Problem:** University students frequently report high stress levels, with heavy smartphone use and poor sleep commonly suggested as contributing factors. However, wellbeing services usually rely on students self-reporting difficulties. Passive smartphone sensing offers a way to observe daily behaviour continuously. This project uses the StudentLife dataset (Weichen, 2020) to investigate whether such behavioural signals are associated with students self-reported stress.
+**The raw data is not included in this repository** because of its size and licensing. The `data/` folder is in `.gitignore`. The notebook downloads the dataset automatically (see below).
 
-**Intended User:** The intended audience of this analytics project is university support services. The findings should allow staff, such as counsellors, to identify patterns associated with elevated stress, which can inform outreach.
-
-**Question:** To what extent can passively sensed smartphone usage and sleep behaviour distinguish days on which university students report elevated stress from days on which they do not?
-
-<br>
-
-## Dataset and Source
-
-| Detail | Info |
-| --- | --- |
-| Name | StudentLife |
-| Original source | Dartmouth College (Wang et al., 2014) – https://studentlife.cs.dartmouth.edu/ |
-| Copy used | Kaggle: https://www.kaggle.com/datasets/dartweichen/student-life |
-| Access date | 29 October 2026 |
-| Licence / terms | Unknown |
-| Scope | 48 students, one 10-week term (Spring 2013) |
-| Data used | Stress responses, phone lock, activity, sleep |
-| Raw data in repo? | No |
+The **data dictionary** is in section 2.2.4 of the notebook.
 
 <br>
 
-## Unit of Analysis
+## Repository structure
 
-One student on one calendar day. Each row combines that student's daily phone use, sleep, and activity measures with their self-reported stress for the same day.
-
-<br>
-
-## Proposed Method
-
-**Task type:** Binary classification – distinguishing high-stress from other student-days.
-
-**Target:** Daily self-reported stress, recoded into high vs not high. The original
-response scale is not ordered by stress level, so it must be recoded before a
-threshold is applied.
-
-**Features:** Daily phone usage, sleep and physical activity.
-
-**Technique:** Decision tree, chosen because its rules are interpretable for
-non-technical support staff.
+```
+├── README.md
+├── requirements.txt
+├── notebooks/
+│   └── T00232682_Courtney_CA2_Notebook.ipynb   # Main CRISP-DM notebook (Phases 1–6, reflection, AI statement, AI log)
+├── paper/
+│   └── T00232682_Courtney_CA2_Paper.pdf        # 4-page research paper
+├── figures/                                     # Figures used in the paper
+├── references/                                  # Reference list
+└── data/                                        # Not committed (gitignored)
+```
 
 <br>
 
-## Success Criteria
+## Setup and how to run
 
-*Practical Objective:* Help support services understand which daily behaviours are associated with elevated stress, to inform when proative support is offered.
+**Requirements:** Python 3.14.6. The package versions are pinned in `requirements.txt`.
 
-*Analytics Objective:* Build a binary classifier that distinguishes high stress from other student days using phone use, sleep, and activity features.
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/dan-1379/Data-Analytics-Project.git
+   cd Data-Analytics-Project
+   ```
+2. **Create a virtual environment and install the dependencies**
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate        # Windows: .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+3. **Open the notebook**
+   ```bash
+   jupyter notebook notebooks/T00232682_Courtney_CA2_Notebook.ipynb
+   ```
+   It also opens in VS Code with the Jupyter extension.
+4. **Run all cells.** Use *Kernel → Restart & Run All*. The first cell downloads the dataset with `kagglehub` into its local cache, so no manual download or file paths are needed. If Kaggle asks for authentication, add a Kaggle API token as described in the [kagglehub documentation](https://pypi.org/project/kagglehub/).
+
+The notebook runs top to bottom after a restart, with no absolute paths.
 
 <br>
 
-## Risks
+## Reproducibility
 
-| Risk | Why it matters | Mitigation |
-| --- | --- | --- |
-| Sparse stress responses | Students did not answer everyday, meaning fewer labelled rows | Drop or flag students with too few responses |
-| Missing sensor data | Phone off, uncharged, or not carried | Exclude days with too little data |
-| Ethics and Privacy | Behavioural and mental health data about real people | Frame the findings as patterns, not individual labels |
+- The student-level split uses `GroupShuffleSplit(random_state=42)`. The random forest and MLP also use seed 42, and their stability is checked across seeds 0–4.
+- Imputation and scaling are fitted on the training students only.
+- The test set is used once, for the final model.
+- Software versions are printed in the notebook and pinned in `requirements.txt`.
 
 <br>
 
-## Repository Structure
-    README.md
-    notebooks/   – main CRISP-DM notebook
-    data/        – raw/ (untouched) and processed/ (prepared outputs)
-    figures/     – charts used in the paper
-    paper/       – conference paper source and PDF
-    references/  – reference list / source notes
+## Project status
 
-# View the Notebook with working links
+**Complete.** Submitted on 4 December 2026. The repository's commit history shows how the project developed, including changes made in response to feedback.
 
-[View the notebook with a working table of contents on nbviewer](https://nbviewer.org/github/dan-1379/Data-Analytics-Project/blob/main/notebooks/StudentLife.ipynb)
+<br>
+
+## AI use
+
+Generative AI (Claude, Anthropic) was used during this project under AIAS Level 3. The full Responsible AI Collaboration Statement is in section 7.2 of the notebook, and every interaction is recorded in the AI Use Log (Appendix A of the notebook).
